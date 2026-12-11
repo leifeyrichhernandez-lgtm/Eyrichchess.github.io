@@ -7,6 +7,8 @@
   --primary: #10b981;
   --primary-hover: #059669;
   --border: #333333;
+  --sq-light: #f0d9b5;
+  --sq-dark: #b58863;
 }
 
 :root[data-theme="light"] {
@@ -18,6 +20,18 @@
   --primary: #10b981;
   --primary-hover: #059669;
   --border: #d4d4d8;
+  --sq-light: #f0d9b5;
+  --sq-dark: #b58863;
+}
+
+body.theme-green {
+  --sq-light: #eeeed2;
+  --sq-dark: #769656;
+}
+
+body.theme-slate {
+  --sq-light: #cbd5e1;
+  --sq-dark: #475569;
 }
 
 * {
@@ -64,7 +78,7 @@ body {
 
 .game-layout {
   display: grid;
-  grid-template-columns: 300px minmax(320px, 620px) 320px;
+  grid-template-columns: 300px minmax(320px, 600px) 320px;
   gap: 1.5rem;
   justify-content: center;
   align-items: start;
@@ -83,28 +97,51 @@ body {
 
 .board-area { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
 
+/* 100% Indbygget Skakbræt */
 .chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
   width: 100%;
-  max-width: 620px;
+  max-width: 600px;
+  aspect-ratio: 1 / 1;
   margin: 0 auto;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  user-select: none;
 }
 
-/* Store, tydelige brikker */
-.chess-board img {
-  width: 92% !important;
-  height: 92% !important;
-  margin: 4% !important;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+.square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-body.theme-green .white-1e1d7 { background-color: #eeeed2; }
-body.theme-green .black-3c85d { background-color: #769656; }
+.square.light { background-color: var(--sq-light); }
+.square.dark { background-color: var(--sq-dark); }
+.square.selected { background-color: rgba(246, 246, 105, 0.85) !important; }
+.square.last-move { background-color: rgba(205, 210, 106, 0.7) !important; }
 
-body.theme-slate .white-1e1d7 { background-color: #cbd5e1; }
-body.theme-slate .black-3c85d { background-color: #475569; }
+/* Grøn prik på lovlige træk */
+.square.valid-move::after {
+  content: "";
+  width: 28%;
+  height: 28%;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Store, skarpe SVG skakbrikker */
+.piece {
+  width: 90%;
+  height: 90%;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4));
+}
 
 .player-bar {
   display: flex;
