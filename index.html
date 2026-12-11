@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EyrichChess – Free Chess & Stockfish</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -30,7 +29,7 @@
     <!-- VIEW 1: SPIL -->
     <section id="view-play" class="view active">
       <div class="game-layout">
-        <!-- Venstre panel: Kontrol -->
+        <!-- Venstre panel -->
         <aside class="panel controls-panel">
           <h3>Spil-indstillinger</h3>
           <div class="mode-tabs">
@@ -66,8 +65,8 @@
 
           <hr style="margin: 1rem 0; border-color: var(--border);" />
           <div class="eval-box">
-            <span>Stockfish Evaluering:</span>
-            <strong id="evalScore">0.0</strong>
+            <span>Status / Evaluering:</span>
+            <strong id="evalScore">Din tur (Hvid)</strong>
           </div>
           <button id="analyzeGameBtn" class="btn-secondary full-width" disabled>📊 Analysér Parti (Efter kamp)</button>
         </aside>
@@ -95,7 +94,7 @@
           </div>
         </div>
 
-        <!-- Højre panel: Trækhistorik & Analyse -->
+        <!-- Højre panel -->
         <aside class="panel side-panel">
           <h3>Trækhistorik</h3>
           <div id="moveHistory" class="move-list"></div>
@@ -163,8 +162,6 @@
     </div>
   </div>
 
-  <script src="https://jquery.com"></script>
-  <script src="https://unpkg.com"></script>
   <script src="https://cloudflare.com"></script>
   <script src="app.js"></script>
 </body>
