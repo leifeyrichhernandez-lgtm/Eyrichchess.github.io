@@ -3,7 +3,6 @@ let board = null;
 let stockfish = null;
 let gameMode = "ai"; // 'ai' eller 'local'
 
-// Hent gemt profil fra browseren (eller opret ny på 1200 ELO)
 let userProfile = JSON.parse(localStorage.getItem("eyrichchess_profile")) || {
   username: "Gæst",
   elo: 1200,
@@ -29,36 +28,40 @@ let increment = 0;
 let clockInterval = null;
 
 function initStockfish() {
-  const blob = new Blob(
-    [`importScripts('https://cloudflare.com');`],
-    { type: "application/javascript" }
-  );
-  stockfish = new Worker(URL.createObjectURL(blob));
+  try {
+    const blob = new Blob(
+      [`importScripts('https://cloudflare.com');`],
+      { type: "application/javascript" }
+    );
+    stockfish = new Worker(URL.createObjectURL(blob));
 
-  stockfish.onmessage = (event) => {
-    const line = event.data;
+    stockfish.onmessage = (event) => {
+      const line = event.data;
 
-    if (line.includes("score cp ")) {
-      const match = line.match(/score cp (-?\d+)/);
-      if (match) {
-        const cp = (parseInt(match[1], 10) / 100).toFixed(1);
-        document.getElementById("evalScore").textContent = cp > 0 ? `+${cp}` : cp;
+      if (line.includes("score cp ")) {
+        const match = line.match(/score cp (-?\d+)/);
+        if (match) {
+          const cp = (parseInt(match[1], 10) / 100).toFixed(1);
+          document.getElementById("evalScore").textContent = cp > 0 ? `+${cp}` : cp;
+        }
       }
-    }
 
-    if (line.startsWith("bestmove") && gameMode === "ai" && game.turn() === "b") {
-      const moveStr = line.split(" ")[1];
-      if (moveStr && moveStr !== "(none)") {
-        game.move({
-          from: moveStr.slice(0, 2),
-          to: moveStr.slice(2, 4),
-          promotion: moveStr[4] || "q"
-        });
-        board.position(game.fen());
-        updateUIState();
+      if (line.startsWith("bestmove") && gameMode === "ai" && game.turn() === "b") {
+        const moveStr = line.split(" ")[1];
+        if (moveStr && moveStr !== "(none)") {
+          game.move({
+            from: moveStr.slice(0, 2),
+            to: moveStr.slice(2, 4),
+            promotion: moveStr[4] || "q"
+          });
+          board.position(game.fen());
+          updateUIState();
+        }
       }
-    }
-  };
+    };
+  } catch (err) {
+    console.error("Stockfish kunne ikke indlæses:", err);
+  }
 }
 
 function initBoard() {
@@ -95,6 +98,7 @@ function initBoard() {
 }
 
 function askStockfishMove() {
+  if (!stockfish) return;
   const level = document.getElementById("stockfishLevel").value;
   stockfish.postMessage(`setoption name Skill Level value ${level}`);
   stockfish.postMessage(`position fen ${game.fen()}`);
@@ -225,8 +229,8 @@ function renderLeaderboard() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initStockfish();
   initBoard();
+  initStockfish();
   updateProfileUI();
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -270,10 +274,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("stockfishLevel").addEventListener("change", () => {
     document.getElementById("opponentElo").textContent = getStockfishElo();
   });
-
-  document.getElementById("startGameBtn").addEventListener("click", () => {
-    game.reset();
-    board.start();
+document.getElementById("startGameBtn").addEventListener("click", () => {
+game.reset();
+board.start();
 document.getElementById("analysisReport").classList.add("hidden");
 document.getElementById("analyzeGameBtn").disabled = true;
 const sec = parseInt(document.getElementById("timeControl").value, 10);
