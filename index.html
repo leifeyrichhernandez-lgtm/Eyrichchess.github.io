@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EyrichChess – Free Online Chess & Stockfish</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">♟️ EYRICHCHESS</div>
+    <nav class="nav-links">
+      <button class="nav-btn active" data-view="play">Spil</button>
+      <button class="nav-btn" data-view="tournaments">Turneringer</button>
+      <button class="nav-btn" data-view="leaderboard">Rangliste</button>
+      <button class="nav-btn" data-view="profile">Min Profil</button>
+    </nav>
+    <div class="nav-actions">
+      <select id="boardThemeSelect" title="Vælg brættema">
+        <option value="classic">Klassisk Træ</option>
+        <option value="green">Turneringsgrøn</option>
+        <option value="slate">Mørk Skifer</option>
+      </select>
+      <button id="themeToggle" title="Skift Dark/Light mode">🌓</button>
+      <button id="authModalBtn" class="btn-primary">Log ind / Opret</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: SPIL (STOCKFISH & ONLINE) -->
+    <section id="view-play" class="view active">
+      <div class="game-layout">
+        <!-- Venstre panel: Kontrol & Modes -->
+        <aside class="panel controls-panel">
+          <h3>Spil-indstillinger</h3>
+          <div class="mode-tabs">
+            <button id="modeAiBtn" class="tab-btn active">🤖 vs Stockfish</button>
+            <button id="modeOnlineBtn" class="tab-btn">🌍 Online (ELO)</button>
+          </div>
+
+          <!-- AI indstillinger -->
+          <div id="aiSettings">
+            <label>Sværhedsgrad (Stockfish)</label>
+            <select id="stockfishLevel">
+              <option value="1">Begynder (ELO ~800)</option>
+              <option value="5">Let øvet (ELO ~1200)</option>
+              <option value="10" selected>Klubspiller (ELO ~1600)</option>
+              <option value="15">Mester (ELO ~2100)</option>
+              <option value="20">Stormester (Max)</option>
+            </select>
+
+            <label>Tidskontrol</label>
+            <select id="aiTimeControl">
+              <option value="0">Ingen tid</option>
+              <option value="60">Bullet (1+0)</option>
+              <option value="180">Blitz (3+0)</option>
+              <option value="300">Blitz (5+0)</option>
+              <option value="600" selected>Rapid (10+0)</option>
+              <option value="900">Rapid (15+10)</option>
+            </select>
+
+            <div class="btn-group">
+              <button id="startAiGameBtn" class="btn-primary">Start Nyt Spil</button>
+              <button id="undoMoveBtn" class="btn-secondary">↩️ Fortryd træk</button>
+            </div>
+          </div>
+
+          <!-- Online indstillinger -->
+          <div id="onlineSettings" class="hidden">
+            <p class="info-text">Kræver gratis konto. Start-ELO: <strong>1200</strong>.</p>
+            <label>Vælg Tidskontrol</label>
+            <select id="onlineTimeControl">
+              <option value="1+0">Bullet (1+0)</option>
+              <option value="3+0" selected>Blitz (3+0)</option>
+              <option value="5+0">Blitz (5+0)</option>
+              <option value="10+0">Rapid (10+0)</option>
+              <option value="15+10">Rapid (15+10)</option>
+            </select>
+            <button id="findMatchBtn" class="btn-primary full-width">🔍 Find Modstander</button>
+            <p id="matchmakingStatus" class="status-text"></p>
+          </div>
+
+          <hr />
+          <div class="eval-box">
+            <span>Stockfish Evaluering:</span>
+            <strong id="evalScore">0.0</strong>
+          </div>
+          <button id="analyzeGameBtn" class="btn-secondary full-width" disabled>📊 Analysér Parti (Efter kamp)</button>
+        </aside>
+
+        <!-- Midten: Skakbræt & Ure -->
+        <div class="board-area">
+          <div class="player-bar top">
+            <div class="player-info">
+              <span class="avatar">♟️</span>
+              <span id="opponentName">Stockfish AI</span>
+              <span id="opponentElo" class="elo-badge">1600</span>
+            </div>
+            <div id="blackClock" class="clock">10:00</div>
+          </div>
+
+          <div id="board" class="chess-board"></div>
+
+          <div class="player-bar bottom">
+            <div class="player-info">
+              <span class="avatar">👤</span>
+              <span id="playerName">Gæst</span>
+              <span id="playerElo" class="elo-badge">1200</span>
+            </div>
+            <div id="whiteClock" class="clock">10:00</div>
+          </div>
+        </div>
+
+        <!-- Højre panel: Trækhistorik, Analyse & Chat -->
+        <aside class="panel side-panel">
+          <h3>Trækhistorik</h3>
+          <div id="moveHistory" class="move-list"></div>
+
+          <div id="analysisReport" class="analysis-box hidden">
+            <h4>📊 Kampanalyse</h4>
+            <p>Præcision: <strong id="accuracyStat">-</strong></p>
+            <p>Bedste træk: <span id="bestMovesStat">0</span> | Fejl: <span id="mistakesStat">0</span> | Blundere: <span id="blundersStat">0</span></p>
+          </div>
+
+          <h3>Kamp-chat</h3>
+          <div id="chatMessages" class="chat-box"></div>
+          <form id="chatForm" class="chat-input">
+            <input type="text" id="chatInput" placeholder="Skriv en besked..." autocomplete="off" />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TURNERINGER -->
+    <section id="view-tournaments" class="view hidden">
+      <div class="panel">
+        <div class="section-header">
+          <h2>🏆 EyrichChess Online Turneringer</h2>
+          <button id="createTournamentBtn" class="btn-primary">+ Opret Turnering</button>
+        </div>
+        <div id="tournamentList" class="grid-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RANGLISTE -->
+    <section id="view-leaderboard" class="view hidden">
+      <div class="panel">
+        <h2>🌍 Global ELO Rangliste</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Spiller</th>
+              <th>ELO</th>
+              <th>Kampe</th>
+              <th>Sejre</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PROFIL & ACHIEVEMENTS -->
+    <section id="view-profile" class="view hidden">
+      <div class="panel profile-card">
+        <div class="profile-header">
+          <div class="big-avatar" id="profileAvatar">♟️</div>
+          <div>
+            <h2 id="profileUsername">Ikke logget ind</h2>
+            <p>ELO Rating: <strong id="profileElo">1200</strong></p>
+            <p>Kampe: <span id="profileGames">0</span> | Sejre: <span id="profileWins">0</span> | Nederlag: <span id="profileLosses">0</span></p>
+          </div>
+        </div>
+        <h3>🏅 Achievements</h3>
+        <div id="achievementsGrid" class="achievements-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LOGIN / OPRET MODAL -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-content">
+      <span id="closeAuthModal" class="close-btn">&times;</span>
+      <h2>EyrichChess Konto</h2>
+      <p>Opret en gratis konto for at spille online med ELO (Starter på 1200).</p>
+      <input type="text" id="authUsername" placeholder="Brugernavn" />
+      <input type="password" id="authPassword" placeholder="Adgangskode" />
+      <div class="btn-group">
+        <button id="loginBtn" class="btn-primary">Log ind</button>
+        <button id="signupBtn" class="btn-secondary">Opret Konto</button>
+      </div>
+      <p id="authError" class="error-text"></p>
+    </div>
+  </div>
+
+  <!-- Eksterne biblioteker (100% gratis CDN) -->
+  <script src="https://jquery.com"></script>
+  <script src="https://unpkg.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
